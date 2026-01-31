@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Navigator - Discover Places Near You</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+        <span id="themeIcon">🌙</span>
+    </div>
+
+    <!-- Animated particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <h1>🗺️ Local Navigator</h1>
+        
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-mini">
+                <span class="stat-mini-icon">📍</span>
+                <div>
+                    <div class="stat-mini-value" id="nearbyCount">0</div>
+                    <div class="stat-mini-label">Nearby Places</div>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <span class="stat-mini-icon">⭐</span>
+                <div>
+                    <div class="stat-mini-value" id="favoritesCount">0</div>
+                    <div class="stat-mini-label">Favorites</div>
+                </div>
+            </div>
+            <div class="stat-mini">
+                <span class="stat-mini-icon">🔍</span>
+                <div>
+                    <div class="stat-mini-value" id="searchCount">0</div>
+                    <div class="stat-mini-label">Searches</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location Section -->
+        <div class="card">
+            <h2>📍 Your Location</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Latitude:</label>
+                    <input type="number" id="userLat" step="any" value="28.6139">
+                </div>
+                <div class="form-group">
+                    <label>Longitude:</label>
+                    <input type="number" id="userLon" step="any" value="77.2090">
+                </div>
+            </div>
+            <div class="button-group">
+                <button onclick="updateLocation()" class="btn-primary">📍 Update Location</button>
+                <button onclick="getCurrentLocation()" class="btn-success">🌐 Use My GPS</button>
+                <button onclick="shareMyLocation()" class="btn-secondary">📤 Share Location</button>
+            </div>
+        </div>
+
+        <!-- Distance Filter -->
+        <div class="card">
+            <h2>📏 Distance Filter</h2>
+            <div class="distance-filters">
+                <button onclick="setDistanceFilter(1)" class="btn-filter-distance" id="dist-1">Within 1 km</button>
+                <button onclick="setDistanceFilter(2)" class="btn-filter-distance" id="dist-2">Within 2 km</button>
+                <button onclick="setDistanceFilter(5)" class="btn-filter-distance active" id="dist-5">Within 5 km</button>
+                <button onclick="setDistanceFilter(10)" class="btn-filter-distance" id="dist-10">Within 10 km</button>
+                <button onclick="setDistanceFilter(999)" class="btn-filter-distance" id="dist-all">Show All</button>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="card">
+            <h2>🗺️ Interactive Map</h2>
+            <div id="map" style="height: 500px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.4);"></div>
+        </div>
+
+        <!-- AI Navigator -->
+        <div class="card">
+            <h2>🤖 AI Navigator - Your Personal Assistant</h2>
+            <div class="chat-container" id="chatContainer">
+                <div class="chat-message bot-message">
+                    <strong>AI Navigator:</strong>
+                    <p>👋 Welcome! I'm here to help you discover amazing places nearby. Try asking:
+                    <br><br>
+                    💬 "Find the best coffee shops near me"<br>
+                    💬 "Where can I watch a movie tonight?"<br>
+                    💬 "Show me places to book dinner"<br>
+                    💬 "What's nearby for shopping?"
+                    </p>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Ask me anything about nearby places..." onkeypress="handleChatKeypress(event)">
+                <button onclick="sendChatMessage()" class="btn-primary">Send 🚀</button>
+            </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="card">
+            <h2>🏪 Explore by Category</h2>
+            <div class="category-buttons">
+                <button onclick="filterByCategory('all')" class="btn-category active" id="cat-all">🌟 All Places</button>
+                <button onclick="filterByCategory('cafe')" class="btn-category" id="cat-cafe">☕ Cafes</button>
+                <button onclick="filterByCategory('restaurant')" class="btn-category" id="cat-restaurant">🍽️ Restaurants</button>
+                <button onclick="filterByCategory('mall')" class="btn-category" id="cat-mall">🛍️ Malls</button>
+                <button onclick="filterByCategory('theater')" class="btn-category" id="cat-theater">🎬 Theaters</button>
+                <button onclick="filterByCategory('hospital')" class="btn-category" id="cat-hospital">🏥 Hospitals</button>
+                <button onclick="filterByCategory('salon')" class="btn-category" id="cat-salon">💇 Salons</button>
+                <button onclick="filterByCategory('gym')" class="btn-category" id="cat-gym">💪 Gyms</button>
+            </div>
+        </div>
+
+        <!-- Favorites Section -->
+        <div class="card" id="favoritesSection" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">⭐ My Favorites</h2>
+                <button onclick="clearFavorites()" class="btn-warning btn-small">Clear All</button>
+            </div>
+            <div id="favoritesList"></div>
+        </div>
+
+        <!-- Places List -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h2 style="margin: 0;">📍 Discover Places Near You</h2>
+                <div class="button-group" style="margin: 0;">
+                    <button onclick="showFavorites()" class="btn-secondary btn-small">⭐ View Favorites</button>
+                    <button onclick="exportPlaces()" class="btn-primary btn-small">📤 Export List</button>
+                </div>
+            </div>
+            <div id="placesList"></div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Make a Booking</h2>
+                <span class="close" onclick="closeBookingModal()">&times;</span>
+            </div>
+            <div id="bookingContent"></div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📤 Share</h2>
+                <span class="close" onclick="closeShareModal()">&times;</span>
+            </div>
+            <div id="shareContent" style="padding: 30px;"></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

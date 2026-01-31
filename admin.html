@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Location Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+        <span id="themeIcon">🌙</span>
+    </div>
+
+    <!-- Animated particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <h1>🚀 Admin Dashboard</h1>
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button onclick="scrollToSection('createPlace')" class="btn-primary btn-small">➕ Create Place</button>
+            <button onclick="scrollToSection('managePlaces')" class="btn-secondary btn-small">🏪 Manage Places</button>
+            <button onclick="exportAllData()" class="btn-success btn-small">📊 Export Data</button>
+            <button onclick="showInstructions()" class="btn-warning btn-small">📖 Instructions</button>
+        </div>
+
+        <!-- Analytics Dashboard -->
+        <div class="card">
+            <h2>📊 Analytics Overview</h2>
+            <div class="analytics-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">👥</div>
+                    </div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-change positive">+12% this week</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">📍</div>
+                    </div>
+                    <div class="stat-value" id="activePlaces">0</div>
+                    <div class="stat-label">Active Places</div>
+                    <div class="stat-change positive">+5 new today</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">📅</div>
+                    </div>
+                    <div class="stat-value" id="totalBookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                    <div class="stat-change positive">+23% this month</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">🔥</div>
+                    </div>
+                    <div class="stat-value" id="liveUsers">0</div>
+                    <div class="stat-label">Live Users Now</div>
+                    <div class="stat-change positive">Real-time</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Users Map -->
+        <div class="card">
+            <h2>🗺️ Live User Locations</h2>
+            <div id="liveMap" style="height: 450px; border-radius: 16px; margin-bottom: 20px;"></div>
+            <div id="liveUsersList"></div>
+        </div>
+
+        <!-- User Shopping History & Analytics -->
+        <div class="card">
+            <h2>🛍️ User Activity & Shopping History</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="userSearch" placeholder="Search user by ID or location..." style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white;">
+            </div>
+            <div id="userHistory"></div>
+        </div>
+
+        <!-- Create Place Section -->
+        <div class="card" id="createPlace">
+            <h2>➕ Create New Place</h2>
+            <form id="campaignForm">
+                <div class="form-group">
+                    <label>Place Name:</label>
+                    <input type="text" id="campaignName" required placeholder="Starbucks Downtown">
+                </div>
+
+                <div class="form-group">
+                    <label>Category:</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="cafe">☕ Cafe/Coffee Shop</option>
+                        <option value="restaurant">🍽️ Restaurant</option>
+                        <option value="mall">🛍️ Shopping Mall</option>
+                        <option value="theater">🎬 Theater/Cinema</option>
+                        <option value="hospital">🏥 Hospital/Clinic</option>
+                        <option value="salon">💇 Salon/Spa</option>
+                        <option value="gym">💪 Gym/Fitness</option>
+                        <option value="other">📍 Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Message/Description:</label>
+                    <textarea id="message" required placeholder="Best coffee in town! Free WiFi available."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Latitude:</label>
+                        <input type="number" id="latitude" step="any" required placeholder="28.6139">
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude:</label>
+                        <input type="number" id="longitude" step="any" required placeholder="77.2090">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Address:</label>
+                    <input type="text" id="address" placeholder="123 Main Street, Delhi">
+                </div>
+
+                <div class="form-group">
+                    <label>Website URL (optional):</label>
+                    <input type="url" id="website" placeholder="https://example.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number (optional):</label>
+                    <input type="tel" id="phone" placeholder="+91 9876543210">
+                </div>
+                
+                <div class="form-group">
+                    <label>Visibility Radius (meters):</label>
+                    <input type="number" id="radius" required placeholder="5000" value="5000">
+                </div>
+
+                <div class="form-group">
+                    <label>Booking Available:</label>
+                    <select id="bookingEnabled">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Status:</label>
+                    <select id="status">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary">🚀 Create Place</button>
+                <button type="button" onclick="clearForm()" class="btn-secondary">🔄 Clear Form</button>
+            </form>
+        </div>
+
+        <!-- Manage Places -->
+        <div class="card" id="managePlaces">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2 style="margin: 0;">🏪 Manage All Places</h2>
+                <div>
+                    <button onclick="filterCampaigns('all')" class="btn-filter active" id="filter-all">All (<span id="count-all">0</span>)</button>
+                    <button onclick="filterCampaigns('active')" class="btn-filter" id="filter-active">Active (<span id="count-active">0</span>)</button>
+                    <button onclick="filterCampaigns('inactive')" class="btn-filter" id="filter-inactive">Inactive (<span id="count-inactive">0</span>)</button>
+                </div>
+            </div>
+            <div id="campaignsList"></div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Edit Place</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label>Place Name:</label>
+                    <input type="text" id="editCampaignName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category:</label>
+                    <select id="editCategory" required>
+                        <option value="cafe">☕ Cafe/Coffee Shop</option>
+                        <option value="restaurant">🍽️ Restaurant</option>
+                        <option value="mall">🛍️ Shopping Mall</option>
+                        <option value="theater">🎬 Theater/Cinema</option>
+                        <option value="hospital">🏥 Hospital/Clinic</option>
+                        <option value="salon">💇 Salon/Spa</option>
+                        <option value="gym">💪 Gym/Fitness</option>
+                        <option value="other">📍 Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Message/Description:</label>
+                    <textarea id="editMessage" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Latitude:</label>
+                        <input type="number" id="editLatitude" step="any" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude:</label>
+                        <input type="number" id="editLongitude" step="any" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Address:</label>
+                    <input type="text" id="editAddress">
+                </div>
+
+                <div class="form-group">
+                    <label>Website URL:</label>
+                    <input type="url" id="editWebsite">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number:</label>
+                    <input type="tel" id="editPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label>Visibility Radius (meters):</label>
+                    <input type="number" id="editRadius" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Booking Available:</label>
+                    <select id="editBookingEnabled">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Status:</label>
+                    <select id="editStatus">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary">💾 Save Changes</button>
+                <button type="button" onclick="closeModal()" class="btn-secondary">❌ Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
